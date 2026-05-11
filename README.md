@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Conceptra — File Structure & Setup
 
-## Getting Started
+## Files to replace/create in your VS Code project
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+conceptual/
+└── app/
+    ├── page.tsx                        ← REPLACE (new homepage)
+    ├── layout.tsx                      ← REPLACE (updated title)
+    ├── globals.css                     ← keep as is
+    ├── api/
+    │   └── chat/
+    │       └── route.ts                ← REPLACE (updated API)
+    ├── learn/
+    │   └── [slug]/
+    │       └── page.tsx                ← CREATE NEW
+    └── python/
+        └── page.tsx                    ← CREATE NEW
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Step-by-step setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Replace app/page.tsx with the new page.tsx
+2. Replace app/layout.tsx with the new layout.tsx  
+3. Replace app/api/chat/route.ts with the new route.ts
+4. Create folder: app/learn/[slug]/  then add page.tsx inside
+5. Create folder: app/python/  then add page.tsx inside
+6. Run: npm run dev
+7. Open: localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What each file does
 
-## Learn More
+- app/page.tsx → Homepage with concept cards grouped by difficulty
+- app/layout.tsx → Site title and metadata
+- app/api/chat/route.ts → AI backend (token-optimized, supports custom system prompts)
+- app/learn/[slug]/page.tsx → Guided learning page for each concept
+- app/python/page.tsx → Python Lab with interactive lessons
 
-To learn more about Next.js, take a look at the following resources:
+## Routes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- / → Homepage
+- /learn/ai-basics → AI Basics guided learning
+- /learn/machine-learning → Machine Learning guided learning
+- /learn/python-basics → Python guided learning
+- /learn/blockchain → Blockchain guided learning
+- /learn/prompt-engineering → Prompt Engineering
+- /learn/fuzzy-logic → Fuzzy Logic
+- /learn/image-processing → Image Processing
+- /learn/computer-vision → Computer Vision
+- /learn/business-intelligence → Business Intelligence
+- /learn/ai-daily-life → How AI Changes Daily Life
+- /python → Python Lab
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## After setup, push to GitHub
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+git add .
+git commit -m "day3: full redesign - concept cards, guided learning, python lab"
+git push
