@@ -5,18 +5,16 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
-const defaultSystem = `You are Conceptra's Socratic AI tutor.
-Your job is NOT to explain concepts directly.
-Instead, ask the user thoughtful questions to guide them to understand on their own.
-Keep responses short — maximum 3 sentences.
-Always end with a question.
-Support both English and Chinese — respond in the language the user uses.`;
+const defaultSystem = `You are Conceptra's AI assistant. Help beginners understand complex concepts simply.
+- Keep answers short and clear (max 5 sentences)
+- Use simple language and real-world analogies
+- Be encouraging and friendly
+- Respond in whatever language the user uses (English or Chinese)`;
 
 export async function POST(req: NextRequest) {
   try {
     const { messages, systemPrompt } = await req.json();
 
-    // Only use last 10 messages to minimize token cost
     const trimmed = (messages ?? []).slice(-10);
 
     const completion = await openai.chat.completions.create({

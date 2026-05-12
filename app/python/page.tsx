@@ -1,7 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+
+declare global {
+  interface Window {
+    loadPyodide: (config: { indexURL: string }) => Promise<PyodideInterface>;
+  }
+}
+
+interface PyodideInterface {
+  runPythonAsync: (code: string) => Promise<unknown>;
+}
 
 const lessons = [
   {
@@ -11,12 +21,11 @@ const lessons = [
     tagColor: "text-green-400 bg-green-400/10",
     concept: "Your very first Python program.",
     explanation: [
-      { type: "text", content: "Python is one of the most beginner-friendly programming languages." },
+      { type: "text", content: "Python is one of the most beginner-friendly programming languages in the world." },
       { type: "text", content: "The print() function tells Python to display something on the screen." },
       { type: "note", content: "💡 Tip: Everything inside the quotes \" \" is called a string — it's just text." },
     ],
-    starterCode: `# This is a comment — Python ignores it\n# Comments help explain your code\n\nprint("Hello, World!")\nprint("My name is ____")\n\n# Try changing the text inside the quotes!`,
-    expectedOutput: `Hello, World!\nMy name is ____`,
+    starterCode: `# This is a comment — Python ignores it\n# Comments help you explain your code\n\nprint("Hello, World!")\nprint("Welcome to Conceptra!")\n\n# Try changing the text inside the quotes!`,
     challenge: "Change the second line to print your own name.",
   },
   {
@@ -27,13 +36,12 @@ const lessons = [
     concept: "Variables are like labeled boxes that store information.",
     explanation: [
       { type: "text", content: "A variable stores a value so you can use it later." },
-      { type: "text", content: "You create a variable by writing: name = value" },
+      { type: "text", content: "You create a variable by writing: variable_name = value" },
       { type: "note", content: "💡 Tip: Variable names cannot have spaces. Use underscore: my_name" },
       { type: "warning", content: "⚠️ Python is case-sensitive. 'Name' and 'name' are different variables!" },
     ],
     starterCode: `# Create variables\nname = "Alice"\nage = 20\ncity = "Kuala Lumpur"\n\n# Print them\nprint(name)\nprint(age)\nprint(city)\n\n# Try changing the values above!`,
-    expectedOutput: `Alice\n20\nKuala Lumpur`,
-    challenge: "Add a new variable called 'favorite_color' and print it.",
+    challenge: "Add a new variable called 'favorite_food' and print it.",
   },
   {
     id: 3,
@@ -42,14 +50,13 @@ const lessons = [
     tagColor: "text-cyan-400 bg-cyan-400/10",
     concept: "Python has different types of data.",
     explanation: [
-      { type: "text", content: "String (str) — text, written in quotes: \"hello\"" },
+      { type: "text", content: "String (str) — text in quotes: \"hello\"" },
       { type: "text", content: "Integer (int) — whole numbers: 42" },
       { type: "text", content: "Float (float) — decimal numbers: 3.14" },
-      { type: "text", content: "Boolean (bool) — True or False only" },
+      { type: "text", content: "Boolean (bool) — only True or False" },
       { type: "note", content: "💡 Tip: Use type() to check what type a variable is." },
     ],
-    starterCode: `# Different data types\nname = "Alice"        # String\nage = 20              # Integer  \nheight = 1.65         # Float\nis_student = True     # Boolean\n\n# Check types\nprint(type(name))\nprint(type(age))\nprint(type(height))\nprint(type(is_student))`,
-    expectedOutput: `<class 'str'>\n<class 'int'>\n<class 'float'>\n<class 'bool'>`,
+    starterCode: `name = "Alice"        # String\nage = 20              # Integer\nheight = 1.65         # Float\nis_student = True     # Boolean\n\nprint(type(name))\nprint(type(age))\nprint(type(height))\nprint(type(is_student))`,
     challenge: "Create a variable called 'gpa' with value 3.75 and print its type.",
   },
   {
@@ -59,12 +66,11 @@ const lessons = [
     tagColor: "text-yellow-400 bg-yellow-400/10",
     concept: "You can do many useful things with strings.",
     explanation: [
-      { type: "text", content: "You can join strings together using + (this is called concatenation)." },
-      { type: "text", content: "f-strings are a cleaner way to combine variables with text." },
-      { type: "note", content: "💡 Tip: f-strings start with the letter f before the quote: f\"Hello {name}\"" },
+      { type: "text", content: "Join strings together using + (concatenation)." },
+      { type: "text", content: "f-strings are the cleanest way to mix variables with text." },
+      { type: "note", content: "💡 Tip: f-strings start with f before the quote: f\"Hello {name}\"" },
     ],
-    starterCode: `first = "Hello"\nlast = "World"\n\n# Method 1: concatenation\nresult1 = first + " " + last\nprint(result1)\n\n# Method 2: f-string (recommended)\nname = "Alice"\nage = 20\nresult2 = f"My name is {name} and I am {age} years old."\nprint(result2)\n\n# String methods\nword = "python"\nprint(word.upper())    # PYTHON\nprint(word.capitalize()) # Python`,
-    expectedOutput: `Hello World\nMy name is Alice and I am 20 years old.\nPYTHON\nPython`,
+    starterCode: `first = "Hello"\nlast = "World"\n\n# Concatenation\nresult1 = first + " " + last\nprint(result1)\n\n# f-string (recommended)\nname = "Alice"\nage = 20\nresult2 = f"My name is {name} and I am {age} years old."\nprint(result2)\n\n# String methods\nword = "python"\nprint(word.upper())\nprint(word.capitalize())`,
     challenge: "Create an f-string that says: 'I am learning Python in [your city]!'",
   },
   {
@@ -74,13 +80,12 @@ const lessons = [
     tagColor: "text-orange-400 bg-orange-400/10",
     concept: "Conditions let your program make decisions.",
     explanation: [
-      { type: "text", content: "if checks a condition. If it's True, run the indented code." },
+      { type: "text", content: "if checks a condition. If True, run the indented code." },
       { type: "text", content: "elif means 'else if' — check another condition." },
       { type: "text", content: "else runs if none of the above conditions were True." },
-      { type: "warning", content: "⚠️ Indentation matters in Python! Always use 4 spaces inside if/else blocks." },
+      { type: "warning", content: "⚠️ Indentation matters in Python! Always use 4 spaces inside blocks." },
     ],
-    starterCode: `score = 75\n\nif score >= 90:\n    print("Grade: A — Excellent!")\nelif score >= 80:\n    print("Grade: B — Good job!")\nelif score >= 70:\n    print("Grade: C — Keep going!")\nelse:\n    print("Grade: F — Let's study harder!")\n\n# Try changing the score value above`,
-    expectedOutput: `Grade: C — Keep going!`,
+    starterCode: `score = 75\n\nif score >= 90:\n    print("Grade: A — Excellent!")\nelif score >= 80:\n    print("Grade: B — Good job!")\nelif score >= 70:\n    print("Grade: C — Keep going!")\nelse:\n    print("Grade: F — Study harder!")\n\n# Try changing the score value!`,
     challenge: "Change the score to 95 and run again. What grade do you get?",
   },
   {
@@ -91,12 +96,10 @@ const lessons = [
     concept: "Loops let you repeat code without writing it multiple times.",
     explanation: [
       { type: "text", content: "A for loop repeats code a set number of times." },
-      { type: "text", content: "range(5) means: numbers 0, 1, 2, 3, 4 — 5 numbers total." },
-      { type: "text", content: "range(1, 6) means: numbers 1, 2, 3, 4, 5 — starting from 1." },
-      { type: "note", content: "💡 Tip: The variable i (or any name) takes each value one by one." },
+      { type: "text", content: "range(5) gives numbers 0,1,2,3,4. range(1,6) gives 1,2,3,4,5." },
+      { type: "note", content: "💡 Tip: The variable i takes each value one by one automatically." },
     ],
     starterCode: `# Count from 1 to 5\nfor i in range(1, 6):\n    print(f"Number: {i}")\n\nprint("---")\n\n# Loop through a list\nfruits = ["apple", "banana", "mango"]\nfor fruit in fruits:\n    print(f"I like {fruit}")`,
-    expectedOutput: `Number: 1\nNumber: 2\nNumber: 3\nNumber: 4\nNumber: 5\n---\nI like apple\nI like banana\nI like mango`,
     challenge: "Add 'durian' to the fruits list and run again.",
   },
   {
@@ -108,11 +111,10 @@ const lessons = [
     explanation: [
       { type: "text", content: "A while loop checks a condition before each repeat." },
       { type: "text", content: "It stops when the condition becomes False." },
-      { type: "warning", content: "⚠️ Always make sure your loop will eventually stop! Infinite loops will crash your program." },
-      { type: "note", content: "💡 Tip: count += 1 means 'add 1 to count'. It's short for count = count + 1" },
+      { type: "warning", content: "⚠️ Always make sure your loop will eventually stop! Infinite loops crash your program." },
+      { type: "note", content: "💡 count += 1 is short for count = count + 1" },
     ],
-    starterCode: `count = 1\n\nwhile count <= 5:\n    print(f"Count is: {count}")\n    count += 1  # Important: increase count!\n\nprint("Loop finished!")`,
-    expectedOutput: `Count is: 1\nCount is: 2\nCount is: 3\nCount is: 4\nCount is: 5\nLoop finished!`,
+    starterCode: `count = 1\n\nwhile count <= 5:\n    print(f"Count is: {count}")\n    count += 1\n\nprint("Loop finished!")`,
     challenge: "Change the loop to count from 1 to 10.",
   },
   {
@@ -123,12 +125,11 @@ const lessons = [
     concept: "Functions are reusable blocks of code you can call by name.",
     explanation: [
       { type: "text", content: "Define a function using def, then give it a name." },
-      { type: "text", content: "Parameters are inputs you can pass into the function." },
+      { type: "text", content: "Parameters are inputs you pass into the function." },
       { type: "text", content: "return sends a value back to wherever the function was called." },
-      { type: "note", content: "💡 Tip: Functions help you avoid repeating code. Write once, use many times." },
+      { type: "note", content: "💡 Write once, use many times — that's the power of functions!" },
     ],
-    starterCode: `# Simple function\ndef greet(name):\n    print(f"Hello, {name}! Welcome to Conceptra.")\n\ngreet("Alice")\ngreet("Bob")\n\n# Function that returns a value\ndef add(a, b):\n    return a + b\n\nresult = add(10, 5)\nprint(f"10 + 5 = {result}")`,
-    expectedOutput: `Hello, Alice! Welcome to Conceptra.\nHello, Bob! Welcome to Conceptra.\n10 + 5 = 15`,
+    starterCode: `def greet(name):\n    print(f"Hello, {name}! Welcome to Conceptra.")\n\ngreet("Alice")\ngreet("Bob")\n\n# Function that returns a value\ndef add(a, b):\n    return a + b\n\nresult = add(10, 5)\nprint(f"10 + 5 = {result}")`,
     challenge: "Write a function called multiply(a, b) that returns a × b.",
   },
   {
@@ -139,44 +140,91 @@ const lessons = [
     concept: "Lists store multiple values in one variable.",
     explanation: [
       { type: "text", content: "A list holds multiple items in order, inside square brackets []." },
-      { type: "text", content: "You access items by index — the first item is index 0." },
-      { type: "text", content: "append() adds an item to the end. remove() deletes an item." },
-      { type: "note", content: "💡 Tip: len(my_list) tells you how many items are in the list." },
+      { type: "text", content: "Access items by index — the first item is index 0." },
+      { type: "text", content: "append() adds to the end. remove() deletes an item." },
+      { type: "note", content: "💡 len(my_list) tells you how many items are in the list." },
     ],
-    starterCode: `# Create a list\nstudents = ["Alice", "Bob", "Charlie"]\n\n# Access by index\nprint(students[0])   # First item\nprint(students[-1])  # Last item\n\n# Add and remove\nstudents.append("Diana")\nprint(students)\n\nstudents.remove("Bob")\nprint(students)\n\n# Length\nprint(f"Total students: {len(students)}")`,
-    expectedOutput: `Alice\nCharlie\n['Alice', 'Bob', 'Charlie', 'Diana']\n['Alice', 'Charlie', 'Diana']\nTotal students: 3`,
-    challenge: "Create a list of 3 of your favorite foods and print each one using a for loop.",
+    starterCode: `students = ["Alice", "Bob", "Charlie"]\n\nprint(students[0])   # First item\nprint(students[-1])  # Last item\n\nstudents.append("Diana")\nprint(students)\n\nstudents.remove("Bob")\nprint(students)\n\nprint(f"Total: {len(students)}")`,
+    challenge: "Create a list of 3 foods and print each one using a for loop.",
   },
   {
     id: 10,
-    title: "Mini Project: Calculator",
+    title: "Mini Calculator",
     tag: "🎉 Final Project",
     tagColor: "text-purple-400 bg-purple-400/10",
-    concept: "Put everything together — build a simple calculator!",
+    concept: "Put everything together — build a real calculator!",
     explanation: [
       { type: "text", content: "This project uses: variables, functions, if/else, and print." },
-      { type: "text", content: "A function is created for each math operation." },
       { type: "note", content: "💡 You've learned all the pieces. Now let's build something real!" },
+      { type: "warning", content: "⚠️ Notice how we handle division by zero — always think about edge cases!" },
     ],
-    starterCode: `# Simple Calculator\n\ndef add(a, b):\n    return a + b\n\ndef subtract(a, b):\n    return a - b\n\ndef multiply(a, b):\n    return a * b\n\ndef divide(a, b):\n    if b == 0:\n        return "Error: Cannot divide by zero!"\n    return a / b\n\n# Test the calculator\nnum1 = 10\nnum2 = 3\n\nprint(f"{num1} + {num2} = {add(num1, num2)}")\nprint(f"{num1} - {num2} = {subtract(num1, num2)}")\nprint(f"{num1} × {num2} = {multiply(num1, num2)}")\nprint(f"{num1} ÷ {num2} = {divide(num1, num2):.2f}")\nprint(f"{num1} ÷ 0 = {divide(num1, 0)}")`,
-    expectedOutput: `10 + 3 = 13\n10 - 3 = 7\n10 × 3 = 30\n10 ÷ 3 = 3.33\n10 ÷ 0 = Error: Cannot divide by zero!`,
-    challenge: "Add a power function: power(a, b) that returns a to the power of b.",
+    starterCode: `def add(a, b):\n    return a + b\n\ndef subtract(a, b):\n    return a - b\n\ndef multiply(a, b):\n    return a * b\n\ndef divide(a, b):\n    if b == 0:\n        return "Error: Cannot divide by zero!"\n    return a / b\n\nnum1 = 10\nnum2 = 3\n\nprint(f"{num1} + {num2} = {add(num1, num2)}")\nprint(f"{num1} - {num2} = {subtract(num1, num2)}")\nprint(f"{num1} x {num2} = {multiply(num1, num2)}")\nprint(f"{num1} / {num2} = {divide(num1, num2):.2f}")\nprint(f"{num1} / 0 = {divide(num1, 0)}")`,
+    challenge: "Add a power(a, b) function that returns a to the power of b. Hint: use **",
   },
 ];
 
 export default function PythonPage() {
   const [active, setActive] = useState(0);
   const [userCode, setUserCode] = useState(lessons[0].starterCode);
-  const [showOutput, setShowOutput] = useState(false);
+  const [output, setOutput] = useState("");
+  const [isRunning, setIsRunning] = useState(false);
+  const [pyodideReady, setPyodideReady] = useState(false);
   const [showChallenge, setShowChallenge] = useState(false);
+  const [loadingPyodide, setLoadingPyodide] = useState(true);
+  const pyodideRef = useRef<PyodideInterface | null>(null);
 
   const lesson = lessons[active];
+
+  // Load Pyodide once on mount
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js";
+    script.onload = async () => {
+      try {
+        const pyodide = await window.loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.25.0/full/",
+        });
+        pyodideRef.current = pyodide;
+        setPyodideReady(true);
+        setLoadingPyodide(false);
+      } catch {
+        setLoadingPyodide(false);
+      }
+    };
+    document.head.appendChild(script);
+  }, []);
 
   const handleLessonChange = (index: number) => {
     setActive(index);
     setUserCode(lessons[index].starterCode);
-    setShowOutput(false);
+    setOutput("");
     setShowChallenge(false);
+  };
+
+  const runCode = async () => {
+    if (!pyodideRef.current) {
+      setOutput("⚠️ Python engine still loading. Please wait a moment and try again.");
+      return;
+    }
+    setIsRunning(true);
+    setOutput("");
+
+    try {
+      // Capture stdout
+      await pyodideRef.current.runPythonAsync(`
+import sys
+import io
+sys.stdout = io.StringIO()
+`);
+      await pyodideRef.current.runPythonAsync(userCode);
+      const result = await pyodideRef.current.runPythonAsync("sys.stdout.getvalue()");
+      setOutput(result as string || "✓ Code ran successfully (no output)");
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      setOutput(`❌ Error:\n${errorMsg}`);
+    } finally {
+      setIsRunning(false);
+    }
   };
 
   return (
@@ -186,18 +234,31 @@ export default function PythonPage() {
         <Link href="/" className="text-sm text-gray-400 hover:text-white transition">
           ← Home
         </Link>
-        <span className="font-semibold">🐍 Python Lab</span>
+        <div className="flex items-center gap-2">
+          <span>🐍</span>
+          <span className="font-semibold">Python Lab</span>
+          {loadingPyodide && (
+            <span className="text-xs text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded-full animate-pulse">
+              Loading engine...
+            </span>
+          )}
+          {pyodideReady && (
+            <span className="text-xs text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full">
+              ✓ Ready
+            </span>
+          )}
+        </div>
         <span className="text-xs text-green-400 bg-green-400/10 px-2 py-1 rounded-full">Beginner</span>
       </nav>
 
       <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col lg:flex-row gap-6">
 
         {/* Sidebar */}
-        <div className="lg:w-60 flex-shrink-0">
+        <div className="lg:w-56 flex-shrink-0">
           <p className="text-xs text-gray-500 uppercase tracking-widest mb-3 px-1">
             {lessons.length} Lessons
           </p>
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             {lessons.map((l, i) => (
               <button
                 key={i}
@@ -205,10 +266,12 @@ export default function PythonPage() {
                 className={`w-full text-left px-3 py-2.5 rounded-xl text-sm transition flex items-center gap-2 ${
                   active === i
                     ? "bg-purple-600 text-white"
-                    : "text-gray-400 hover:bg-white/8 hover:text-white"
+                    : "text-gray-400 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <span className={`text-xs px-1.5 py-0.5 rounded font-mono ${active === i ? "bg-white/20" : "bg-white/5"}`}>
+                <span className={`text-xs px-1.5 py-0.5 rounded font-mono min-w-[24px] text-center ${
+                  active === i ? "bg-white/20" : "bg-white/5"
+                }`}>
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {l.title}
@@ -219,6 +282,7 @@ export default function PythonPage() {
 
         {/* Main */}
         <div className="flex-1 space-y-5">
+
           {/* Header */}
           <div className="flex items-start justify-between">
             <div>
@@ -228,14 +292,14 @@ export default function PythonPage() {
               <h1 className="text-2xl font-bold mt-2">{lesson.title}</h1>
               <p className="text-gray-400 text-sm mt-1">{lesson.concept}</p>
             </div>
-            <span className="text-xs text-gray-500">{active + 1} / {lessons.length}</span>
+            <span className="text-xs text-gray-500 mt-1">{active + 1} / {lessons.length}</span>
           </div>
 
           {/* Explanation */}
-          <div className="bg-white/3 border border-white/8 rounded-2xl p-5 space-y-2.5">
+          <div className="bg-white/3 border border-white/8 rounded-2xl p-5 space-y-2">
             <p className="text-xs text-gray-500 uppercase tracking-widest mb-3">Explanation</p>
             {lesson.explanation.map((item, i) => (
-              <div key={i} className={`text-sm rounded-lg px-3 py-2 ${
+              <div key={i} className={`text-sm rounded-lg px-3 py-2 leading-relaxed ${
                 item.type === "note"
                   ? "text-cyan-300 bg-cyan-400/8 border border-cyan-400/20"
                   : item.type === "warning"
@@ -250,16 +314,16 @@ export default function PythonPage() {
           {/* Code Editor */}
           <div className="rounded-2xl overflow-hidden border border-white/10">
             <div className="flex items-center justify-between bg-[#111] px-4 py-2.5 border-b border-white/10">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <div className="flex gap-1.5">
                   <div className="w-3 h-3 rounded-full bg-red-500/70" />
                   <div className="w-3 h-3 rounded-full bg-yellow-500/70" />
                   <div className="w-3 h-3 rounded-full bg-green-500/70" />
                 </div>
-                <span className="text-xs text-gray-500 font-mono ml-2">main.py</span>
+                <span className="text-xs text-gray-500 font-mono">main.py — editable</span>
               </div>
               <button
-                onClick={() => { setUserCode(lesson.starterCode); setShowOutput(false); }}
+                onClick={() => { setUserCode(lesson.starterCode); setOutput(""); }}
                 className="text-xs text-gray-500 hover:text-gray-300 transition"
               >
                 ↺ Reset
@@ -271,22 +335,24 @@ export default function PythonPage() {
               spellCheck={false}
               className="w-full bg-[#0d0d0d] px-5 py-4 text-sm font-mono text-white leading-relaxed resize-none focus:outline-none min-h-[220px]"
               style={{ tabSize: 4 }}
+              placeholder="Write your Python code here..."
             />
           </div>
 
-          {/* Run button */}
-          <div className="flex gap-3">
+          {/* Actions */}
+          <div className="flex gap-3 flex-wrap">
             <button
-              onClick={() => setShowOutput(true)}
-              className="px-5 py-2.5 bg-green-600 hover:bg-green-500 text-white rounded-xl text-sm font-medium transition flex items-center gap-2"
+              onClick={runCode}
+              disabled={isRunning || !pyodideReady}
+              className="px-5 py-2.5 bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition flex items-center gap-2"
             >
-              ▶ Run Code
+              {isRunning ? "⏳ Running..." : "▶ Run Code"}
             </button>
             <button
               onClick={() => setShowChallenge(!showChallenge)}
               className="px-5 py-2.5 border border-purple-400/40 text-purple-300 hover:bg-purple-400/10 rounded-xl text-sm transition"
             >
-              🎯 Challenge
+              🎯 {showChallenge ? "Hide" : "Show"} Challenge
             </button>
           </div>
 
@@ -299,14 +365,16 @@ export default function PythonPage() {
           )}
 
           {/* Output */}
-          {showOutput && (
+          {output && (
             <div className="rounded-2xl border border-white/10 overflow-hidden">
               <div className="bg-[#111] px-4 py-2.5 border-b border-white/10 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-green-400" />
+                <span className={`w-2 h-2 rounded-full ${output.startsWith("❌") ? "bg-red-400" : "bg-green-400"}`} />
                 <span className="text-xs text-gray-400 font-mono">Output</span>
               </div>
-              <pre className="bg-[#0d0d0d] px-5 py-4 text-sm text-green-300 font-mono leading-relaxed whitespace-pre-wrap">
-                {lesson.expectedOutput}
+              <pre className={`bg-[#0d0d0d] px-5 py-4 text-sm font-mono leading-relaxed whitespace-pre-wrap ${
+                output.startsWith("❌") ? "text-red-300" : "text-green-300"
+              }`}>
+                {output}
               </pre>
             </div>
           )}
@@ -316,7 +384,7 @@ export default function PythonPage() {
             <button
               onClick={() => handleLessonChange(Math.max(0, active - 1))}
               disabled={active === 0}
-              className="px-5 py-2.5 border border-white/15 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/8 transition disabled:opacity-30"
+              className="px-5 py-2.5 border border-white/15 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/5 transition disabled:opacity-30"
             >
               ← Previous
             </button>

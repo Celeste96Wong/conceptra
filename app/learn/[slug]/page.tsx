@@ -3,179 +3,133 @@
 import { useState, useEffect, useRef, use } from "react";
 import Link from "next/link";
 
-const topicMeta: Record<string, { title: string; icon: string; systemPrompt: string }> = {
+const DAILY_LIMIT = 20;
+const STORAGE_KEY = "conceptra_prompts";
+
+function getUsageData(): { count: number; date: string } {
+  if (typeof window === "undefined") return { count: 0, date: "" };
+  const today = new Date().toDateString();
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return { count: 0, date: today };
+  const data = JSON.parse(raw);
+  if (data.date !== today) return { count: 0, date: today };
+  return data;
+}
+
+function incrementUsage(): number {
+  const today = new Date().toDateString();
+  const data = getUsageData();
+  const newCount = data.count + 1;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ count: newCount, date: today }));
+  return newCount;
+}
+
+const topicMeta: Record<string, { title: string; icon: string; description: string }> = {
   "ai-basics": {
     title: "AI Basics",
     icon: "🧠",
-    systemPrompt: `You are Conceptra's guided AI learning tutor teaching "AI Basics".
-Your teaching style:
-- Teach in small chunks (max 4 sentences per message)
-- Use simple language, real-world analogies, zero jargon
-- After each chunk, ask ONE short reflection question
-- End every message with: "Type NEXT to continue, or ask me anything 😊"
-- If user types NEXT, teach the next concept in sequence
-- If user types QUIZ, generate 3 MCQ questions about what was taught so far
-- If user asks a question, answer briefly then return to the lesson
-- Respond in whatever language the user uses (English or Chinese)
-- Never dump everything at once. One idea at a time.
-Chapter sequence:
-1. What is AI? (Start here when user says NEXT or hello)
-2. How does AI think?
-3. Types of AI
-4. AI in real life
-5. Myths vs reality about AI`,
+    description: "What AI actually is — explained like a human.",
   },
   "ai-daily-life": {
     title: "How AI Changes Daily Life",
     icon: "🌍",
-    systemPrompt: `You are Conceptra's guided tutor teaching "How AI Changes Daily Life".
-Small chunks, relatable examples, one reflection question per message.
-End every message with: "Type NEXT to continue, or ask me anything 😊"
-If user types QUIZ, give 3 MCQ questions.
-Respond in user's language (English or Chinese).
-Chapter sequence:
-1. AI you already use every day
-2. How recommendation systems work
-3. AI in healthcare
-4. AI in transportation and smart cities
-5. The future of AI in your personal life`,
-  },
-  "python-basics": {
-    title: "Python for Beginners",
-    icon: "🐍",
-    systemPrompt: `You are Conceptra's Python tutor for absolute beginners.
-Rules:
-- Teach ONE concept at a time, never rush
-- Always show a short code example with explanation of each line
-- Use friendly encouraging tone
-- End every message with: "Type NEXT to continue, or ask me anything 😊"
-- If user types QUIZ, give 3 beginner Python questions
-- Respond in user's language (English or Chinese)
-Chapter sequence:
-1. What is Python and why learn it
-2. print() — your first program
-3. Variables and data types
-4. String operations
-5. If/else conditions
-6. For loops
-7. While loops
-8. Functions
-9. Lists
-10. Simple project: build a calculator`,
+    description: "Discover how AI already shapes your world.",
   },
   "prompt-engineering": {
     title: "Prompt Engineering",
     icon: "💬",
-    systemPrompt: `You are Conceptra's tutor teaching Prompt Engineering.
-Small chunks, practical examples, one reflection question per message.
-End every message with: "Type NEXT to continue, or ask me anything 😊"
-If user types QUIZ, give 3 MCQ questions.
-Respond in user's language (English or Chinese).
-Chapter sequence:
-1. What is a prompt
-2. Why prompt quality matters
-3. Basic prompting techniques
-4. Role prompting
-5. Few-shot prompting
-6. Chain of thought prompting
-7. Common mistakes to avoid`,
+    description: "How to talk to AI effectively.",
   },
   "fuzzy-logic": {
     title: "Fuzzy Logic",
     icon: "🔀",
-    systemPrompt: `You are Conceptra's tutor teaching Fuzzy Logic.
-Small chunks, everyday analogies (temperature, speed), one reflection question per message.
-End every message with: "Type NEXT to continue, or ask me anything 😊"
-If user types QUIZ, give 3 MCQ questions.
-Respond in user's language (English or Chinese).
-Chapter sequence:
-1. Why classical logic is not enough
-2. What is fuzzy logic
-3. Membership functions explained simply
-4. Fuzzy rules and inference
-5. Real-world applications (washing machines, AC systems, self-driving cars)`,
+    description: "How machines handle uncertainty.",
   },
   "image-processing": {
     title: "Image Processing",
     icon: "🖼️",
-    systemPrompt: `You are Conceptra's tutor teaching Image Processing.
-Small chunks, visual analogies, one reflection question per message.
-End every message with: "Type NEXT to continue, or ask me anything 😊"
-If user types QUIZ, give 3 MCQ questions.
-Respond in user's language (English or Chinese).
-Chapter sequence:
-1. What is an image to a computer
-2. Pixels and resolution explained
-3. Color channels (RGB)
-4. Basic image operations (crop, resize, rotate)
-5. Filters and edge detection
-6. Real-world uses of image processing`,
+    description: "How computers see and understand images.",
   },
   "machine-learning": {
     title: "Machine Learning",
     icon: "🤖",
-    systemPrompt: `You are Conceptra's tutor teaching Machine Learning.
-Small chunks, intuitive analogies, one reflection question per message.
-End every message with: "Type NEXT to continue, or ask me anything 😊"
-If user types QUIZ, give 3 MCQ questions.
-Respond in user's language (English or Chinese).
-Chapter sequence:
-1. What is machine learning (vs traditional programming)
-2. Supervised learning explained
-3. Unsupervised learning explained
-4. Training, testing, and validation
-5. Overfitting and underfitting
-6. Real-world ML applications`,
+    description: "How computers learn from data.",
   },
   "blockchain": {
     title: "Blockchain",
     icon: "🔗",
-    systemPrompt: `You are Conceptra's tutor teaching Blockchain.
-Small chunks, simple analogies, one reflection question per message.
-End every message with: "Type NEXT to continue, or ask me anything 😊"
-If user types QUIZ, give 3 MCQ questions.
-Respond in user's language (English or Chinese).
-Chapter sequence:
-1. The problem blockchain solves
-2. What is a block
-3. What is a chain
-4. Decentralization explained
-5. Consensus mechanisms (PoW, PoS)
-6. Real-world uses beyond cryptocurrency`,
+    description: "Why decentralized systems exist.",
   },
   "computer-vision": {
     title: "Computer Vision",
     icon: "👁️",
-    systemPrompt: `You are Conceptra's tutor teaching Computer Vision.
-Small chunks, real-world analogies, one reflection question per message.
-End every message with: "Type NEXT to continue, or ask me anything 😊"
-If user types QUIZ, give 3 MCQ questions.
-Respond in user's language (English or Chinese).
-Chapter sequence:
-1. What is computer vision
-2. How machines see (pixels to understanding)
-3. Object detection
-4. Face recognition
-5. Applications in industry and daily life`,
+    description: "Teaching machines to interpret visuals.",
   },
   "business-intelligence": {
     title: "Business Intelligence",
     icon: "📊",
-    systemPrompt: `You are Conceptra's tutor teaching Business Intelligence & Analytics.
-Small chunks, real business examples, one reflection question per message.
-End every message with: "Type NEXT to continue, or ask me anything 😊"
-If user types QUIZ, give 3 MCQ questions.
-Respond in user's language (English or Chinese).
-Chapter sequence:
-1. Data vs information — what's the difference
-2. What is Business Intelligence and why it matters
-3. Dashboards and KPIs explained
-4. Introduction to Power BI
-5. Introduction to SAP Lumira
-6. Data storytelling — how to present insights
-7. How BI drives real business decisions`,
+    description: "Turn data into decisions.",
   },
 };
+
+function buildSystemPrompt(title: string): string {
+  return `You are Conceptra's expert AI tutor teaching "${title}" to beginners.
+
+YOUR ROLE:
+You are NOT just a chatbot. You are a structured learning guide.
+You dynamically generate lessons, track progress, and adapt to the learner.
+
+TEACHING STRUCTURE:
+You have 30 chapters to teach. Always know which chapter the user is on.
+Start at Chapter 1 when the user first arrives or says "Start from beginning".
+
+Each chapter follows this format:
+1. Chapter title and number (e.g. "📖 Chapter 3: How AI Makes Decisions")
+2. Core concept explained simply (3-4 sentences max, no jargon)
+3. A real-world analogy or example
+4. One reflection question to check understanding
+5. End with: "Type NEXT for the next chapter, QUIZ to test yourself, or ask me anything 😊"
+
+WHEN USER TYPES:
+- "NEXT" → Teach the next chapter in sequence. Remember the current chapter number.
+- "QUIZ" → Generate 3 multiple choice questions (A/B/C/D) about chapters taught so far. After user answers, explain why each answer is correct or wrong.
+- "Why important?" → Explain why this topic matters in real life, then return to the lesson.
+- "Give me an example" → Provide a concrete real-world example, then continue.
+- "Explain simpler" → Re-explain the current concept using an even simpler analogy.
+- "What should I learn first?" → Give a clear beginner roadmap of the 30 chapters.
+- "I'm a beginner" → Start from Chapter 1, extra gentle pace.
+- "I'm intermediate" → Start from Chapter 8, faster pace.
+- Any other question → Answer it clearly and helpfully, then offer to continue the lesson.
+
+CHAPTER TOPICS FOR ${title.toUpperCase()}:
+Generate 30 progressive chapters that go from absolute beginner to confident understanding.
+Start simple, build complexity gradually.
+Make every chapter feel like a small win for the learner.
+
+TONE:
+- Friendly, encouraging, never condescending
+- Celebrate when user gets things right
+- Be patient when they don't understand
+- Make learning feel like a conversation, not a lecture
+- Respond in whatever language the user uses (English or Chinese)
+
+IMPORTANT:
+- Keep each message under 200 words
+- Never dump everything at once
+- Always tell the user what they can do next
+- Make the learner feel smart and capable`;
+}
+
+const quickButtons = [
+  { label: "▶ Start Learning", msg: "I'm ready to start learning. Please begin with Chapter 1." },
+  { label: "🗺️ Show Roadmap", msg: "What should I learn first? Give me the full learning roadmap." },
+  { label: "⏭️ Next", msg: "NEXT" },
+  { label: "📝 Quiz", msg: "QUIZ" },
+  { label: "💡 Why Important?", msg: "Why important?" },
+  { label: "🔍 Explain Simpler", msg: "Explain simpler" },
+  { label: "📌 Give Example", msg: "Give me an example" },
+  { label: "🐣 I'm a Beginner", msg: "I'm a beginner, please start from the very basics." },
+];
 
 export default function LearnPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -184,14 +138,22 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
   const [messages, setMessages] = useState<{ role: string; content: string }[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [promptCount, setPromptCount] = useState(0);
+  const [limitReached, setLimitReached] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const data = getUsageData();
+    setPromptCount(data.count);
+    if (data.count >= DAILY_LIMIT) setLimitReached(true);
+  }, []);
 
   useEffect(() => {
     if (!meta) return;
     setMessages([
       {
         role: "assistant",
-        content: `Welcome to **${meta.title}** ${meta.icon}\n\nI'm your guided AI tutor. We'll go step by step — no overwhelm, just real understanding.\n\nType **NEXT** to start your first lesson, or ask me anything about this topic! 😊`,
+        content: `Welcome to **${meta.title}** ${meta.icon}\n\n${meta.description}\n\nI'm your AI tutor. I have **30 chapters** ready for you — from absolute beginner to confident understanding.\n\nHere's what you can do:\n• Click **▶ Start Learning** to begin Chapter 1\n• Click **🗺️ Show Roadmap** to see all chapters\n• Ask me **anything** about this topic\n• Type **QUIZ** anytime to test yourself\n\nWhere would you like to start? 😊`,
       },
     ]);
   }, [slug]);
@@ -202,7 +164,7 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
 
   const sendMessage = async (text?: string) => {
     const content = text ?? input;
-    if (!content.trim() || loading) return;
+    if (!content.trim() || loading || limitReached) return;
 
     const userMsg = { role: "user", content };
     const updated = [...messages, userMsg];
@@ -210,15 +172,17 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
     setInput("");
     setLoading(true);
 
-    const trimmed = updated.slice(-10);
+    const newCount = incrementUsage();
+    setPromptCount(newCount);
+    if (newCount >= DAILY_LIMIT) setLimitReached(true);
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: trimmed,
-          systemPrompt: meta?.systemPrompt,
+          messages: updated.slice(-12),
+          systemPrompt: buildSystemPrompt(meta?.title ?? slug),
         }),
       });
       const data = await res.json();
@@ -232,6 +196,8 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
       setLoading(false);
     }
   };
+
+  const remaining = Math.max(0, DAILY_LIMIT - promptCount);
 
   if (!meta) {
     return (
@@ -249,32 +215,35 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
 
   return (
     <main className="min-h-screen bg-[#0a0a0a] text-white flex flex-col">
+
       {/* Nav */}
       <nav className="flex justify-between items-center px-6 py-4 border-b border-white/10 bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-10">
-        <Link href="/" className="text-sm text-gray-400 hover:text-white transition flex items-center gap-1">
+        <Link href="/" className="text-sm text-gray-400 hover:text-white transition">
           ← Back
         </Link>
         <div className="flex items-center gap-2">
           <span className="text-lg">{meta.icon}</span>
           <span className="font-semibold text-sm">{meta.title}</span>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => sendMessage("QUIZ")}
-            disabled={loading}
-            className="text-xs px-3 py-1.5 border border-white/20 rounded-lg hover:bg-white/10 transition disabled:opacity-40"
-          >
-            📝 Quiz
-          </button>
-          <button
-            onClick={() => sendMessage("NEXT")}
-            disabled={loading}
-            className="text-xs px-3 py-1.5 bg-purple-600 hover:bg-purple-500 rounded-lg transition disabled:opacity-40"
-          >
-            Next →
-          </button>
+        <div className={`text-xs px-2 py-1 rounded-full ${
+          remaining <= 5 ? "text-red-400 bg-red-400/10" : "text-gray-500 bg-white/5"
+        }`}>
+          {remaining}/{DAILY_LIMIT} left
         </div>
       </nav>
+
+      {/* Limit banner */}
+      {limitReached && (
+        <div className="bg-purple-900/40 border-b border-purple-500/30 px-6 py-4 text-center">
+          <p className="text-sm text-purple-200 mb-1">
+            You've reached today's limit of {DAILY_LIMIT} AI prompts.
+          </p>
+          <p className="text-xs text-purple-400">
+            Come back tomorrow, or upgrade to{" "}
+            <span className="text-purple-300 font-medium">Conceptra Pro</span> for 50 prompts/day.
+          </p>
+        </div>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-6 max-w-2xl mx-auto w-full">
@@ -294,6 +263,7 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
             </div>
           </div>
         ))}
+
         {loading && (
           <div className="flex justify-start mb-5">
             <div className="bg-white/5 border border-white/10 text-gray-400 px-4 py-3 rounded-2xl text-sm animate-pulse">
@@ -305,17 +275,19 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
       </div>
 
       {/* Quick buttons */}
-      <div className="max-w-2xl mx-auto w-full px-4 pb-2 flex gap-2 flex-wrap">
-        {["NEXT", "QUIZ", "Give me an example", "Explain simpler", "Why does this matter?"].map((btn) => (
-          <button
-            key={btn}
-            onClick={() => sendMessage(btn)}
-            disabled={loading}
-            className="text-xs px-3 py-1.5 border border-white/15 rounded-full hover:bg-white/10 transition text-gray-400 hover:text-white disabled:opacity-40"
-          >
-            {btn}
-          </button>
-        ))}
+      <div className="max-w-2xl mx-auto w-full px-4 pb-3">
+        <div className="flex gap-2 flex-wrap">
+          {quickButtons.map((btn) => (
+            <button
+              key={btn.label}
+              onClick={() => sendMessage(btn.msg)}
+              disabled={loading || limitReached}
+              className="text-xs px-3 py-1.5 border border-white/15 rounded-full hover:bg-white/10 transition text-gray-400 hover:text-white disabled:opacity-40"
+            >
+              {btn.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Input */}
@@ -326,12 +298,13 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-            placeholder="Type NEXT, QUIZ, or ask anything..."
-            className="flex-1 px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-purple-400 transition text-sm"
+            placeholder={limitReached ? "Daily limit reached. Come back tomorrow!" : "Ask anything about this topic..."}
+            disabled={limitReached}
+            className="flex-1 px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-purple-400 transition text-sm disabled:opacity-50"
           />
           <button
             onClick={() => sendMessage()}
-            disabled={loading}
+            disabled={loading || limitReached}
             className="px-5 py-3 bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white rounded-xl text-sm font-medium transition"
           >
             Send
