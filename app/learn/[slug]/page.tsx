@@ -24,36 +24,38 @@ function incrementUsage(): number {
   return newCount;
 }
 
+// ✅ ALL 33 topics from homepage — no more "Topic not found"
 const topicMeta: Record<string, { title: string; icon: string; description: string }> = {
+  // Technology (12)
   "ai-basics": {
     title: "AI Basics",
     icon: "🧠",
     description: "What AI actually is — explained like a human.",
   },
-  "ai-daily-life": {
-    title: "How AI Changes Daily Life",
-    icon: "🌍",
-    description: "Discover how AI already shapes your world.",
+  "machine-learning": {
+    title: "Machine Learning",
+    icon: "🤖",
+    description: "How computers learn from data.",
+  },
+  "deep-learning": {
+    title: "Deep Learning",
+    icon: "🔬",
+    description: "Neural networks that mimic the human brain.",
   },
   "prompt-engineering": {
     title: "Prompt Engineering",
     icon: "💬",
     description: "How to talk to AI effectively.",
   },
-  "fuzzy-logic": {
-    title: "Fuzzy Logic",
-    icon: "🔀",
-    description: "How machines handle uncertainty.",
+  "python-basics": {
+    title: "Python for Beginners",
+    icon: "🐍",
+    description: "Code without feeling overwhelmed.",
   },
-  "image-processing": {
-    title: "Image Processing",
-    icon: "🖼️",
-    description: "How computers see and understand images.",
-  },
-  "machine-learning": {
-    title: "Machine Learning",
-    icon: "🤖",
-    description: "How computers learn from data.",
+  "r-programming": {
+    title: "R Programming",
+    icon: "📊",
+    description: "Statistical computing made simple.",
   },
   "blockchain": {
     title: "Blockchain",
@@ -65,10 +67,145 @@ const topicMeta: Record<string, { title: string; icon: string; description: stri
     icon: "👁️",
     description: "Teaching machines to interpret visuals.",
   },
+  "image-processing": {
+    title: "Image Processing",
+    icon: "🖼️",
+    description: "How computers see and understand images.",
+  },
+  "data-science": {
+    title: "Data Science",
+    icon: "📈",
+    description: "Extract insights from raw data.",
+  },
+  "neural-networks": {
+    title: "Neural Networks",
+    icon: "🕸️",
+    description: "How deep learning architectures work.",
+  },
+  "nlp": {
+    title: "NLP",
+    icon: "🗣️",
+    description: "How machines understand human language.",
+  },
+
+  // Business (7)
   "business-intelligence": {
     title: "Business Intelligence",
     icon: "📊",
     description: "Turn data into decisions.",
+  },
+  "data-analytics": {
+    title: "Data Analytics",
+    icon: "🔍",
+    description: "Find patterns that drive business growth.",
+  },
+  "finance": {
+    title: "Finance",
+    icon: "💰",
+    description: "How money moves in the business world.",
+  },
+  "investment": {
+    title: "Investment",
+    icon: "📈",
+    description: "How to make your money work for you.",
+  },
+  "decision-making": {
+    title: "Decision Making",
+    icon: "🧭",
+    description: "Frameworks to make better choices.",
+  },
+  "dashboard-thinking": {
+    title: "Dashboard Thinking",
+    icon: "🗂️",
+    description: "Design data dashboards that actually work.",
+  },
+  "kpi-metrics": {
+    title: "KPI & Metrics",
+    icon: "🎯",
+    description: "Measure what actually matters.",
+  },
+
+  // Science (5)
+  "biology": {
+    title: "Biology",
+    icon: "🧬",
+    description: "The science of life explained simply.",
+  },
+  "physics": {
+    title: "Physics",
+    icon: "⚡",
+    description: "How the universe actually works.",
+  },
+  "chemistry": {
+    title: "Chemistry",
+    icon: "🧪",
+    description: "The building blocks of everything.",
+  },
+  "fuzzy-logic": {
+    title: "Fuzzy Logic",
+    icon: "🔀",
+    description: "How machines handle uncertainty.",
+  },
+  "mathematics": {
+    title: "Mathematics",
+    icon: "📐",
+    description: "Numbers and patterns that explain the world.",
+  },
+
+  // Life Skills (5)
+  "personal-finance": {
+    title: "Personal Finance",
+    icon: "💵",
+    description: "Take control of your money.",
+  },
+  "productivity": {
+    title: "Productivity",
+    icon: "⚡",
+    description: "Do more of what actually matters.",
+  },
+  "psychology": {
+    title: "Psychology",
+    icon: "🧠",
+    description: "Understand why humans think and act.",
+  },
+  "communication": {
+    title: "Communication",
+    icon: "🗣️",
+    description: "Say what you mean, mean what you say.",
+  },
+  "critical-thinking": {
+    title: "Critical Thinking",
+    icon: "🔍",
+    description: "Question everything, understand more.",
+  },
+
+  // Creative (4)
+  "design-thinking": {
+    title: "Design Thinking",
+    icon: "💡",
+    description: "Solve problems like a designer.",
+  },
+  "storytelling": {
+    title: "Storytelling",
+    icon: "📖",
+    description: "Make people feel something with your words.",
+  },
+  "ui-ux-basics": {
+    title: "UI/UX Basics",
+    icon: "🎨",
+    description: "Design experiences people love.",
+  },
+  "innovation-thinking": {
+    title: "Innovation Thinking",
+    icon: "🚀",
+    description: "How to think like a problem solver.",
+  },
+
+  // Legacy slug support
+  "ai-daily-life": {
+    title: "How AI Changes Daily Life",
+    icon: "🌍",
+    description: "Discover how AI already shapes your world.",
   },
 };
 
@@ -91,7 +228,7 @@ Each chapter follows this format:
 5. End with: "Type NEXT for the next chapter, QUIZ to test yourself, or ask me anything 😊"
 
 WHEN USER TYPES:
-- "NEXT" → Teach the next chapter in sequence. Remember the current chapter number.
+- "NEXT" → Teach the NEXT chapter in sequence. Always increment the chapter number correctly. Never repeat or skip chapters.
 - "QUIZ" → Generate 3 multiple choice questions (A/B/C/D) about chapters taught so far. After user answers, explain why each answer is correct or wrong.
 - "Why important?" → Explain why this topic matters in real life, then return to the lesson.
 - "Give me an example" → Provide a concrete real-world example, then continue.
@@ -100,6 +237,12 @@ WHEN USER TYPES:
 - "I'm a beginner" → Start from Chapter 1, extra gentle pace.
 - "I'm intermediate" → Start from Chapter 8, faster pace.
 - Any other question → Answer it clearly and helpfully, then offer to continue the lesson.
+
+CHAPTER PROGRESSION RULE (CRITICAL):
+- Always track the current chapter number internally.
+- When user types NEXT, say "📖 Chapter [N+1]: [title]" and teach that chapter.
+- Never go back to an earlier chapter unless user explicitly asks.
+- After Chapter 30, congratulate the user and suggest related topics on Conceptra.
 
 CHAPTER TOPICS FOR ${title.toUpperCase()}:
 Generate 30 progressive chapters that go from absolute beginner to confident understanding.
@@ -181,7 +324,7 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: updated.slice(-12),
+          messages: updated.slice(-14),
           systemPrompt: buildSystemPrompt(meta?.title ?? slug),
         }),
       });
@@ -199,14 +342,21 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
 
   const remaining = Math.max(0, DAILY_LIMIT - promptCount);
 
+  // ✅ Topic not found — with helpful suggestions
   if (!meta) {
     return (
       <main className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-4xl mb-4">🔍</p>
-          <p className="text-gray-400 mb-6">Topic not found.</p>
-          <Link href="/" className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 rounded-xl text-sm transition">
-            ← Back to Home
+        <div className="text-center max-w-sm px-6">
+          <p className="text-5xl mb-4">🔍</p>
+          <h2 className="text-lg font-semibold mb-2">Topic not found</h2>
+          <p className="text-gray-400 text-sm mb-6">
+            The topic <code className="text-purple-400 bg-purple-400/10 px-1.5 py-0.5 rounded">/{slug}</code> doesn't exist yet.
+          </p>
+          <Link
+            href="/"
+            className="inline-block px-5 py-2.5 bg-purple-600 hover:bg-purple-500 rounded-xl text-sm transition"
+          >
+            ← Browse all topics
           </Link>
         </div>
       </main>
@@ -240,7 +390,7 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
           </p>
           <p className="text-xs text-purple-400">
             Come back tomorrow, or upgrade to{" "}
-            <span className="text-purple-300 font-medium">Conceptra Pro</span> for 50 prompts/day.
+            <span className="text-purple-300 font-medium">Conceptra Pro</span> for more prompts/day.
           </p>
         </div>
       )}
@@ -252,6 +402,11 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
             key={i}
             className={`mb-5 flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
+            {msg.role === "assistant" && (
+              <div className="w-7 h-7 rounded-full bg-purple-600 flex items-center justify-center text-xs mr-3 mt-1 flex-shrink-0 font-bold">
+                C
+              </div>
+            )}
             <div
               className={`px-4 py-3 rounded-2xl max-w-lg text-sm leading-relaxed whitespace-pre-wrap ${
                 msg.role === "user"
@@ -266,6 +421,9 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
 
         {loading && (
           <div className="flex justify-start mb-5">
+            <div className="w-7 h-7 rounded-full bg-purple-600 flex items-center justify-center text-xs mr-3 flex-shrink-0 font-bold">
+              C
+            </div>
             <div className="bg-white/5 border border-white/10 text-gray-400 px-4 py-3 rounded-2xl text-sm animate-pulse">
               Thinking...
             </div>
@@ -310,6 +468,9 @@ export default function LearnPage({ params }: { params: Promise<{ slug: string }
             Send
           </button>
         </div>
+        <p className="text-xs text-gray-600 mt-2 text-center">
+          Ask in English or Chinese · {remaining} prompts remaining today
+        </p>
       </div>
     </main>
   );
