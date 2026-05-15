@@ -155,9 +155,9 @@ export default function Home() {
           AI finally explained like a human
         </div>
         <h1 className="text-5xl sm:text-6xl font-bold mb-5 leading-tight">
-          Learn Any Concept{" "}
+          Complex Concepts {" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">
-            Like a Human.
+            Human Explanation
           </span>
         </h1>
         <p className="text-gray-400 text-lg mb-10 max-w-xl mx-auto">
